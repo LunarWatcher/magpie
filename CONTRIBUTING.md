@@ -23,7 +23,7 @@ pip3 install conan
 # Run CMake
 mkdir build
 cd build 
-cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_CONAN=ON
+cmake .. -DCMAKE_BUILD_TYPE=Debug -DMAGPIE_ENABLE_CONAN=ON
 cmake --build . 
 ```
 
@@ -40,7 +40,7 @@ cmake --build . --target test
 If you want to run coverage, the stuff to do that been added to the CMakeLists.txt
 
 ```bash
-cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_CONAN=ON -DMAGPIE_COVERAGE=ON
+cmake -DCMAKE_BUILD_TYPE=Debug -DMAGPIE_ENABLE_CONAN=ON -DMAGPIE_COVERAGE=ON
 ```
 You may need to remove `CMakeCache.txt` and/or the entire build dir for the cmake command to take effect. If you're not seeing lots of recompiling in the next step, that's probably the case.
 ```bash

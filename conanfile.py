@@ -9,16 +9,16 @@ class Magpie(ConanFile):
     generators = "CMakeToolchain", "CMakeDeps"
 
     def requirements(self):
-        self.requires("libnghttp2/1.66.0")
-        self.requires("openssl/3.6.0")
-        self.requires("zlib/1.3.2")
+        self.requires(
+            "openssl/4.1.1",
+            # libcurl supports OSSL 4, libcpr doesn't care what libcurl
+            # supports, but conan's recipe is still >=3 <4
+            force = True
+        )
+        self.requires("zlib/1.4")
 
-        self.test_requires(
-            "libcurl/8.17.0"
-        )
-        self.test_requires(
-            "cpr/1.14.1"
-        )
+        self.test_requires("cpr/1.15.1",)
+        self.test_requires("libcurl/8.24.0")
 
     def configure(self):
         # Conan's version of libcurl default-disables like all the protocols,

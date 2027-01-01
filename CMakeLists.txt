@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.27)
 
-if (ENABLE_CONAN)
+if (MAGPIE_ENABLE_CONAN)
     include(FetchContent)
     FetchContent_Declare(conan
         GIT_REPOSITORY https://github.com/conan-io/cmake-conan
@@ -21,7 +21,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 set(MAGPIE_DISABLE_HTTP2 "Whether or not to disable nghttp2 (AI slop dependency)" ON)
 
-if (NOT ENABLE_CONAN)
+if (NOT MAGPIE_ENABLE_CONAN)
     list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 endif()
 

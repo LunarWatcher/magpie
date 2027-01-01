@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir build
           cd build
-          cmake .. -DCMAKE_BUILD_TYPE=Release -DENABLE_CONAN=ON -DMAGPIE_DOCS=ON
+          cmake .. -DCMAKE_BUILD_TYPE=Release -DMAGPIE_ENABLE_CONAN=ON -DMAGPIE_DOCS=ON
           make -j $(nproc) doxygen
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
