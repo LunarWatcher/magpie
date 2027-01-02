@@ -102,18 +102,17 @@ private:
     ServerAction kindlyKillRequest();
 
 public:
-    Http11State(
-        const SecurityConfig& conf,
-        const std::string& connIpAddr
-    ) : conf(conf), connIpAddr(connIpAddr) {}
     std::shared_ptr<Request> req;
     std::shared_ptr<Response> res;
-
-    size_t currBufferOffset;
 
     std::optional<size_t> contentLength;
 
     Http11ParserState state = Http11ParserState::ReadHeader;
+
+    Http11State(
+        const SecurityConfig& conf,
+        const std::string& connIpAddr
+    ) : conf(conf), connIpAddr(connIpAddr) {}
 
     ServerAction read(
         const raven::Buffer& buff,

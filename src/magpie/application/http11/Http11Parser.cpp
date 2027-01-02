@@ -20,6 +20,10 @@ void Http11State::advance(Http11ParserState nextState) {
         bodyBuffer = {};
     } else if (nextState == Http11ParserState::WriteBody) {
         headerOutputAdapter = nullptr;
+    } else if (nextState == Http11ParserState::ReadHeader) {
+        // ReadHeader is invoked before the state is actually fully done with writing, so we can't wipe the write buffer
+        // yet. We can wipe the content length though, since this is a read thing
+        contentLength = std::nullopt;
     }
 }
 
@@ -68,7 +72,7 @@ ServerAction Http11State::read(
             if (headerLine.find(' ', uriSep + 1) != std::string::npos) {
                 return ServerAction::KillRequest;
             }
-            
+
             std::string method = headerLine.substr(0, methodSep);
             std::string uri = headerLine.substr(methodSep + 1, uriSep - methodSep - 1);
             std::string protoVersion = headerLine.substr(uriSep + 1);
@@ -78,7 +82,14 @@ ServerAction Http11State::read(
             }
 
             req = std::make_shared<Request>();
-            auto typedMethod = Method::_detail::strToMethod.at(method);
+            Method::HttpMethod typedMethod;
+            {
+                auto methodIt = Method::_detail::strToMethod.find(method);
+                if (methodIt == Method::_detail::strToMethod.end()) {
+                    return ServerAction::KillRequest;
+                }
+                typedMethod = methodIt->second;
+            }
 
             // TODO: need URI parsing for this to be proxy-compatible, but for now we assume uri == path
             req->uri = uri;
@@ -127,8 +138,16 @@ ServerAction Http11State::read(
                     return kindlyKillRequest();
                 } else if (key == "content-length") {
                     try {
-                        // TODO: use the currently nullptr idx arg to make sure the entire message is consumed
-                        this->contentLength = std::stoull(value, nullptr, 10);
+                        size_t read;
+                        this->contentLength = std::stoull(value, &read, 10);
+
+                        if (read != value.size()) {
+                            logger::error(
+                                "suspicious: received illegal content-length value from {}",
+                                connIpAddr
+                            );
+                            return kindlyKillRequest();
+                        }
 
                         if (this->contentLength > this->conf.maxBodyBytes) {
                             logger::warn(
